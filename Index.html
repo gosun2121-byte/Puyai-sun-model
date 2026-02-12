@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ผู้ใหญ่บ้าน - ดูแลด้วยใจ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@200;300;400;500;600&display=swap');
+        
+        :root {
+            --bg-main: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --accent-blue: #38bdf8;
+            --accent-indigo: #6366f1;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-main);
+            color: #f1f5f9;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Premium Glass Effect */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .tech-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        .accent-gradient {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-indigo) 100%);
+        }
+
+        .card-interaction {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card-interaction:active {
+            transform: scale(0.96);
+            filter: brightness(1.2);
+        }
+        
+        .card-interaction:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 10px; }
+
+        .glow-blue { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .glow-indigo { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(56, 189, 248, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
+            100% { box-shadow: 0 0 5px rgba(56, 189, 248, 0.2); }
+        }
+        .ai-pulse { animation: pulse-glow 3s infinite; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out forwards;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Audio Wave Animation */
+        .audio-wave span {
+            display: inline-block;
+            width: 3px;
+            height: 10px;
+            background-color: #38bdf8;
+            margin-right: 2px;
+            animation: wave 1s infinite ease-in-out;
+        }
+        .audio-wave span:nth-child(2) { animation-delay: 0.1s; }
+        .audio-wave span:nth-child(3) { animation-delay: 0.2s; }
+        @keyframes wave {
+            0%, 100% { height: 5px; }
+            50% { height: 15px; }
+        }
+    </style>
+</head>
+<body class="w-full min-h-screen relative overflow-x-hidden pb-12 tech-gradient max-w-md mx-auto">
+
+    <nav class="sticky top-0 z-50 bg-[#0f172a]/80 backdrop-blur-xl border-b border-white/5 p-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 accent-gradient rounded-xl flex items-center justify-center text-white shadow-lg glow-blue">
+                <i class="fas fa-users text-sm"></i>
+            </div>
+            <div class="flex flex-col">
+                <span class="font-bold text-slate-100 text-sm tracking-wide">Local Connect</span>
+                <span class="text-[9px] text-sky-400 uppercase tracking-widest font-medium">LINE OA ผู้ใหญ่บ้าน</span>
+            </div>
+        </div>
+        <button onclick="toggleModal('ai-chat-modal')" class="bg-sky-500/10 border border-sky-500/30 text-sky-400 px-4 py-1.5 rounded-full text-[10px] font-bold flex items-center ai-pulse cursor-pointer hover:bg-sky-500/20 transition-colors">
+            <i class="fas fa-sparkles mr-2"></i> ผู้ช่วย AI
+        </button>
+    </nav>
+
+    <header class="px-6 pt-8 pb-12 relative overflow-hidden">
+        <div class="absolute top-[-20%] right-[-10%] w-64 h-64 bg-sky-500/10 rounded-full blur-[80px]"></div>
+        <div class="absolute bottom-0 left-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-[60px]"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center space-x-4 mb-6">
+                <div class="relative">
+                    <img id="user-picture" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Felix&backgroundColor=b6e3f4" class="w-16 h-16 rounded-2xl border border-white/10 p-1 bg-slate-800 object-cover shadow-2xl">
+                    <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-[#0f172a] rounded-full"></div>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs font-light">สวัสดีลูกบ้านที่เคารพ</p>
+                    <h1 class="text-xl font-semibold text-white tracking-tight"><span id="user-name">คุณสมชาย ใจดี</span></h1>
+                </div>
+            </div>
+            
+            <div class="glass-card rounded-[2rem] p-5 border border-white/10 overflow-hidden relative">
+                <div class="absolute right-[-10%] top-[-20%] opacity-10"><i class="fas fa-landmark text-9xl"></i></div>
+                <h2 class="text-lg font-medium text-white leading-tight">ที่ทำการผู้ใหญ่บ้าน<br><span class="text-sky-400 font-bold">หมู่บ้าน..................</span></h2>
+                <p class="text-slate-400 text-[10px] mt-2 flex items-center">
+                    <span class="w-1.5 h-1.5 bg-sky-400 rounded-full mr-2 animate-pulse"></span>
+                    ดูแลด้วยใจ ใกล้ชิดประชาชน
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <main class="px-6 -mt-6 relative z-20 space-y-6">
+        
+        <div class="grid grid-cols-2 gap-3">
+            <div class="glass-card rounded-2xl p-4 border-l-2 border-l-amber-500">
+                <p class="text-[9px] text-slate-400 uppercase tracking-widest font-semibold mb-1">เรื่องร้องเรียน</p>
+                <div class="flex items-end space-x-2">
+                    <span class="text-2xl font-bold text-amber-500">03</span>
+                    <span class="text-[10px] text-slate-500 mb-1">กำลังติดตาม</span>
+                </div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 border-l-2 border-l-emerald-500">
+                <p class="text-[9px] text-slate-400 uppercase tracking-widest font-semibold mb-1">แก้ไขแล้ว</p>
+                <div class="flex items-end space-x-2">
+                    <span class="text-2xl font-bold text-emerald-500">128</span>
+                    <span class="text-[10px] text-slate-500 mb-1">เสร็จสิ้น</span>
+                </div>
+            </div>
+        </div>
+
+        <section class="space-y-3">
+            <button onclick="toggleModal('report-modal')" class="card-interaction w-full glass-card rounded-3xl p-5 flex items-center group relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-orange-500/5 rounded-full blur-2xl"></div>
+                <div class="w-14 h-14 bg-orange-500/10 text-orange-500 rounded-2xl flex items-center justify-center mr-4">
+                    <i class="fas fa-camera text-2xl"></i>
+                </div>
+                <div class="flex-1 text-left">
+                    <h3 class="font-bold text-white text-md">แจ้งเหตุด้วยภาพ</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 italic flex items-center"><i class="fas fa-sparkles text-orange-400 mr-1"></i> AI ช่วยประเมินหน้างาน</p>
+                </div>
+                <i class="fas fa-arrow-right text-slate-600 group-hover:text-orange-500 transition-colors"></i>
+            </button>
+
+            <button onclick="toggleModal('news-modal')" class="card-interaction w-full glass-card rounded-3xl p-5 flex items-center group relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-sky-500/5 rounded-full blur-2xl"></div>
+                <div class="w-14 h-14 bg-sky-500/10 text-sky-500 rounded-2xl flex items-center justify-center mr-4">
+                    <i class="fas fa-bullhorn text-2xl"></i>
+                </div>
+                <div class="flex-1 text-left">
+                    <h3 class="font-bold text-white text-md">เสียงตามสาย (ข่าว)</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 italic flex items-center"><i class="fas fa-sparkles text-sky-400 mr-1"></i> AI อ่านประกาศให้ฟัง</p>
+                </div>
+                <div class="bg-red-500 w-2 h-2 rounded-full absolute top-6 right-6 shadow-lg shadow-red-500/50"></div>
+            </button>
+
+            <button onclick="toggleModal('otop-modal')" class="card-interaction w-full glass-card rounded-3xl p-5 flex items-center group relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl"></div>
+                <div class="w-14 h-14 bg-purple-500/10 text-purple-400 rounded-2xl flex items-center justify-center mr-4">
+                    <i class="fas fa-shopping-basket text-2xl"></i>
+                </div>
+                <div class="flex-1 text-left">
+                    <h3 class="font-bold text-white text-md">ของดีประจำตำบล</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 italic flex items-center"><i class="fas fa-sparkles text-purple-400 mr-1"></i> AI แนะนำของฝาก</p>
+                </div>
+                <i class="fas fa-chevron-right text-slate-700"></i>
+            </button>
+
+            <button onclick="toggleModal('phuthon-modal')" class="card-interaction w-full glass-card rounded-3xl p-5 flex items-center group relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl"></div>
+                <div class="w-14 h-14 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center mr-4">
+                    <i class="fas fa-hat-cowboy text-2xl"></i>
+                </div>
+                <div class="flex-1 text-left">
+                    <h3 class="font-bold text-white text-md">พี่ภูธร (AI ลูกทุ่ง)</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 italic flex items-center"><i class="fas fa-sparkles text-amber-400 mr-1"></i> ปรึกษาได้ทุกเรื่อง</p>
+                </div>
+                <i class="fas fa-chevron-right text-slate-700"></i>
+            </button>
+
+            <button onclick="toggleModal('lawyer-modal')" class="card-interaction w-full glass-card rounded-3xl p-5 flex items-center group relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl"></div>
+                <div class="w-14 h-14 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center mr-4">
+                    <i class="fas fa-balance-scale text-2xl"></i>
+                </div>
+                <div class="flex-1 text-left">
+                    <h3 class="font-bold text-white text-md">ทนายชุมชน AI</h3>
+                    <p class="text-[10px] text-slate-400 mt-1 italic flex items-center"><i class="fas fa-sparkles text-blue-400 mr-1"></i> ปรึกษากฎหมายเบื้องต้น</p>
+                </div>
+                <i class="fas fa-chevron-right text-slate-700"></i>
+            </button>
+        </section>
+
+        <section class="glass-card rounded-[2.5rem] p-6 border border-white/5 mb-8">
+            <h3 class="font-medium text-slate-300 mb-5 flex items-center text-sm tracking-wide uppercase">
+                <i class="fas fa-address-book text-sky-400 mr-3"></i> ช่องทางติดต่อด่วน
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="tel:0XXXXXXXXX" onclick="showToast('โทรหาท่านกำนัน...')" class="card-interaction bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center group hover:bg-white/10">
+                    <div class="w-10 h-10 bg-sky-500/20 text-sky-400 rounded-full flex items-center justify-center mb-3 group-active:scale-90 transition-transform shadow-lg shadow-sky-500/10">
+                        <i class="fas fa-user-tie text-lg"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">กำนัน</p>
+                    <p class="text-[10px] text-slate-400 mt-1">กดเพื่อโทรออก</p>
+                </a>
+
+                <a href="tel:0XXXXXXXXX" onclick="showToast('โทรหาผู้ใหญ่บ้าน...')" class="card-interaction bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center group hover:bg-white/10">
+                    <div class="w-10 h-10 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mb-3 group-active:scale-90 transition-transform shadow-lg shadow-emerald-500/10">
+                        <i class="fas fa-user-shield text-lg"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">ผู้ใหญ่บ้าน</p>
+                    <p class="text-[10px] text-slate-400 mt-1">กดเพื่อโทรออก</p>
+                </a>
+
+                <a href="tel:0XXXXXXXXX" onclick="showToast('โทรหาผู้ช่วยฯ...')" class="card-interaction bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center group hover:bg-white/10">
+                    <div class="w-10 h-10 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mb-3 group-active:scale-90 transition-transform shadow-lg shadow-amber-500/10">
+                        <i class="fas fa-users text-lg"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">ผู้ช่วยฯ</p>
+                    <p class="text-[10px] text-slate-400 mt-1">กดเพื่อโทรออก</p>
+                </a>
+
+                <a href="tel:1659" onclick="showToast('โทรสายด่วน 1659...')" class="card-interaction bg-white/5 border border-white/5 p-4 rounded-2xl flex flex-col items-center justify-center text-center group hover:bg-white/10">
+                    <div class="w-10 h-10 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center mb-3 group-active:scale-90 transition-transform shadow-lg shadow-red-500/10">
+                        <i class="fas fa-headset text-lg"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">สายด่วน 1659</p>
+                    <p class="text-[10px] text-slate-400 mt-1">แจ้งเหตุด่วน</p>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-10 text-slate-600 text-[10px] uppercase tracking-[0.2em]">
+        <p>© 2567 ที่ทำการผู้ใหญ่บ้าน • บริการด้วยใจ</p>
+    </footer>
+
+    <div id="ai-chat-modal" class="hidden fixed inset-0 z-[100] p-4 flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-md" onclick="toggleModal('ai-chat-modal')"></div>
+        <div class="bg-slate-900 w-full max-w-md rounded-[2.5rem] relative z-10 border border-white/10 shadow-2xl flex flex-col h-[80vh] overflow-hidden animate-slide-up">
+            <div class="p-5 bg-slate-800/50 flex justify-between items-center border-b border-white/5">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 accent-gradient rounded-lg flex items-center justify-center text-white mr-3 glow-blue">
+                        <i class="fas fa-robot text-sm"></i>
+                    </div>
+                    <h2 class="font-bold text-white">ผู้ช่วยผู้ใหญ่บ้าน (AI)</h2>
+                </div>
+                <button onclick="toggleModal('ai-chat-modal')" class="text-slate-500 hover:text-white w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-5 space-y-4 text-sm no-scrollbar">
+                <div class="flex justify-start">
+                    <div class="glass-card p-4 rounded-2xl rounded-tl-none text-slate-200 max-w-[85%] border-white/5">
+                        สวัสดีครับ ผมคือผู้ช่วยผู้ใหญ่บ้าน (AI) มีเรื่องเดือดร้อน หรือต้องการสอบถามข้อมูลอะไรบอกได้เลยนะครับ
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-800/50 border-t border-white/5 flex space-x-3">
+                <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm text-white outline-none focus:border-sky-500/50 transition-colors" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="w-12 h-12 accent-gradient text-white rounded-2xl flex items-center justify-center glow-indigo active:scale-95 transition-transform"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-modal" class="hidden fixed inset-0 z-[100] p-6 flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-md" onclick="toggleModal('report-modal')"></div>
+        <div class="glass-card w-full max-w-md rounded-[2.5rem] relative z-10 p-7 shadow-2xl animate-slide-up max-h-[85vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center mb-6">
+                 <h2 class="text-xl font-bold text-white flex items-center"><i class="fas fa-camera text-orange-500 mr-3"></i> แจ้งเหตุด้วยภาพ</h2>
+                 <button onclick="toggleModal('report-modal')" class="text-slate-500 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="mb-4">
+                <label for="complaint-image" class="block w-full aspect-video border-2 border-dashed border-white/20 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-orange-500/50 hover:bg-white/5 transition-all group overflow-hidden relative">
+                    <div id="upload-placeholder" class="flex flex-col items-center">
+                        <i class="fas fa-cloud-upload-alt text-3xl text-slate-500 mb-2 group-hover:text-orange-400"></i>
+                        <span class="text-xs text-slate-400">แตะเพื่อถ่ายรูป/อัปโหลด</span>
+                    </div>
+                    <img id="image-preview" class="hidden absolute inset-0 w-full h-full object-cover">
+                </label>
+                <input type="file" id="complaint-image" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+            </div>
+
+            <textarea id="complaint-input" placeholder="หรือพิมพ์แจ้งเรื่องให้ผู้ใหญ่บ้านทราบ..." class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-white h-24 outline-none focus:border-orange-500/50 mb-4 resize-none
